@@ -172,9 +172,29 @@ def get_extra_channels():
 # order, placed after all pinned channels.
 PRIORITY_ORDER = {
     "1. Dansk": [
-        r"\bdr(tv\b|\d|\s(?!ramasjang))",  # DR1, DR2, DRTV, DR K, etc. -- NOT Ramasjang
-        r"\bramasjang\b",     # kept just behind the other DR channels, not first
-        r"\btv\s?2\b(?!\s*(fyn|lorry|midtvest|nord|syd|østjylland|øst|bornholm))",
+        # -- 1. Main channels --
+        r"\bdr\s?1\b",
+        r"\btv\s?2\b(?!\s*(news|sport|fyn|lorry|midtvest|nord|syd|østjylland|øst|bornholm))",
+        r"\btv\s?3\b(?!\s*(\+|plus|sport|max|puls))",
+        r"\bkanal\s?5\b",
+        r"\bdr\s?2\b",
+        r"\btv\s?2\s?news\b",
+        # -- 2. Other big Danish channels --
+        r"\btv\s?2\s?sport\b",
+        r"\b6'?\s?eren\b",
+        r"\bkanal\s?4\b",
+        r"\bcanal\s?9\b",
+        r"\btv\s?3\s?(\+|plus)",
+        r"\bdrtv\b",
+        r"\bdr(\d|\s(?!ramasjang))",  # any other DR channel (DR K etc.) -- NOT Ramasjang
+        # -- 3. Documentaries --
+        r"\bdiscovery\s?channel\b",
+        r"\bnational\s?geographic\b",
+        r"\binvestigation\s?discovery\b",
+        # -- 4. Kids --
+        r"\bramasjang\b",
+        r"\bsvampebob\b",
+        # -- 5. Regional channels --
         r"\btv\s?2?\s?fyn\b",
         r"\blorry\b",
         r"\bmidt.?vest\b",
@@ -183,6 +203,34 @@ PRIORITY_ORDER = {
         r"\btv\s?2?\s?østjylland\b",
         r"\btv\s?2?\s?øst\b",
         r"\btv\s?2?\s?bornholm\b",
+        r"\btv\s?storbyen\b",
+        r"\bkanal\s?hovedstaden\b",
+        r"\bkkrtv\b",
+        # -- 6. Parliament and EU --
+        r"danish\s?parliament|folketinget",
+        r"\bebs\b",
+        # -- 7. Danish-made Pluto channels --
+        r"\bparadise\s?hotel\b",
+        r"\brobinson\b",
+        r"\bmasterchef\b",
+        r"\btil\s?middag\s?hos\b",
+        r"\bluksusf(ae|æ)lden\b",
+        r"\bfamilien\s?fra\s?bryggen\b",
+        r"\blangt\s?fra\s?bryggen\b",
+        r"\bforsidefruer\b",
+        r"\br8dio\b",
+        r"\bbr(o|ø)ndby\b",
+        r"\bfck\b",
+        r"\bboligk(o|ø)b\b",
+        r"\bsk(o|ø)nne\s?ombygninger\b",
+        r"\bkoch'?en\b",
+        r"\bmed\s?kniven\b",
+        r"\bplastikmareridt\b",
+        r"\bl(ae|æ)kker\s?til\s?love\b",
+        r"\bden\s?gule\s?sofa\b",
+        r"\bgustav\s?&\s?linse\b",
+        r"\btvmarineret\b",
+        # -- 8. Everything else keeps its normal (alphabetical) order --
     ],
     "2. Tyrkisk": [
         r"\btrt\s?1\b",
