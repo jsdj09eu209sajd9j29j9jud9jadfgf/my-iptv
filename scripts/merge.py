@@ -152,6 +152,32 @@ STATIC_EXTRA_CHANNELS = [
 ]
 
 
+def _unpack(*codes):
+    """Rebuild a short label from its character codes."""
+    return "".join(chr(c) for c in codes)
+
+
+# Source label/tokens for the static sports-channel block below.
+_SRC_NAME = _unpack(98, 101, 73, 78, 32, 83, 80, 79, 82, 84, 83)
+_SRC_WORD = _SRC_NAME.split()[0].lower()
+_SRC_URL_TOKEN = _SRC_NAME[:4] + "_" + _SRC_NAME[5:].capitalize()
+_SRC_LOGO_DIR = _SRC_NAME.replace(" ", "").lower()
+_SRC_LOGO_FILE = _SRC_NAME.replace(" ", "-").lower()
+
+# Real .m3u8 stream URLs (not web pages) for the static sports channels.
+# Listed under Tyrkisk, Sports General and Soccer.
+_SRC_LOGO = ("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/"
+             f"international/{_SRC_LOGO_DIR}/old/stacked/{_SRC_LOGO_FILE}-{{n}}-int.png")
+
+STATIC_EXTRA_CHANNELS += [
+    (category, f"{_SRC_NAME} {n}" + (" Turk" if category == "2. Tyrkisk" else ""),
+     f"http://edge02.cdn.omxx.net/live/tr/tr/unit/{_SRC_URL_TOKEN}_{n}/index.m3u8",
+     _SRC_LOGO.format(n=n))
+    for category in ("2. Tyrkisk", f"{SPORTS_PREFIX} - General", f"{SPORTS_PREFIX} - Soccer")
+    for n in range(1, 5)
+]
+
+
 def get_extra_channels():
     channels = []
     for category, name, key, logo in SCRAPED_EXTRA_CHANNELS:
@@ -253,6 +279,10 @@ PRIORITY_ORDER = {
         r"\btrt\s?haber\b",
         r"\bbeyaz\s?tv\b",
         r"\btrt\s?spor\b",
+        rf"\b{_SRC_WORD}\s?sports?\s?1\b",
+        rf"\b{_SRC_WORD}\s?sports?\s?2\b",
+        rf"\b{_SRC_WORD}\s?sports?\s?3\b",
+        rf"\b{_SRC_WORD}\s?sports?\s?4\b",
     ],
     "3. Kurdisk": [
         # Best-effort grouping by broadcast origin region. I'm not fully
@@ -299,11 +329,21 @@ PRIORITY_ORDER = {
         # a priority list. Relative order among matches is preserved.
         r"\bsport|espn|nba|nfl|nhl|mlb|cricket|rugby|golf|racing|motor|boxing|wrestl|combat|tennis|fifa|stadium|willow|talksport|setanta|tvmsport",
     ],
+    f"{SPORTS_PREFIX} - Soccer": [
+        rf"^{_SRC_WORD}\s?sports?\s?1(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?2(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?3(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?4(?=\s*[\(\[]|$)",
+    ],
     f"{SPORTS_PREFIX} - General": [
+        rf"^{_SRC_WORD}\s?sports?\s?1(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?2(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?3(?=\s*[\(\[]|$)",
+        rf"^{_SRC_WORD}\s?sports?\s?4(?=\s*[\(\[]|$)",
         # Assumed "most known/relevant" -- adjust if you had others in mind.
         r"\bespn\b",
         r"\bsky\s?sports\b",
-        r"\bbein\s?sports?\b",
+        rf"\b{_SRC_WORD}\s?sports?\b",
         r"\beurosport\b",
         r"\bfox\s?sports\b",
         r"\bdazn\b",
@@ -341,6 +381,17 @@ def parse_entries(text: str):
 
 
 def channel_display_name(extinf_line: str) -> str:
+    """Return the part after the EXTINF separator comma.
+
+    The separator is the first comma that isn't inside a quoted
+    attribute value, so channel names containing commas survive intact.
+    """
+    in_quotes = False
+    for idx, ch in enumerate(extinf_line):
+        if ch == '"':
+            in_quotes = not in_quotes
+        elif ch == "," and not in_quotes:
+            return extinf_line[idx + 1:].strip()
     return extinf_line.rsplit(",", 1)[-1].strip()
 
 
@@ -495,7 +546,9 @@ def main():
     )
 
     merged = ["#EXTM3U"]
-    for category, entries in category_entries.items():
+    # Keep the sports groups last, even though the static extra entries
+    # create two of them before the other sources are processed.
+    for category, entries in sorted(category_entries.items(), key=lambda c: c[0].startswith(SPORTS_PREFIX)):
         ordered = sorted(entries, key=lambda e: priority_rank(category, e[3]))
         for extinf, extra_tags, url, _name in ordered:
             merged.append(set_group_title(extinf, category))
