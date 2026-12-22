@@ -1,4 +1,6 @@
 #EXTM3U
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="2. Tyrkisk",TRT 1
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=2041026135
 #EXTINF:-1 tvg-id="TRT1.tr@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png" group-title="2. Tyrkisk",TRT 1 (1440p)
 https://tv-trt1.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="ATV.tr@SD" tvg-logo="https://i.imgur.com/HyVUwFC.png" group-title="2. Tyrkisk",ATV (1080p)
@@ -6,7 +8,7 @@ https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8
 #EXTINF:-1 tvg-id="StarTV.tr@SD" tvg-logo="https://i.imgur.com/9O3DHRB.png" group-title="2. Tyrkisk",Star TV (720p)
 https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5
 #EXTINF:-1 tvg-logo="https://commons.wikimedia.org/wiki/Special:FilePath/Logo_of_Show_TV.png" group-title="2. Tyrkisk",Show TV
-https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1&ppid=a1a4cb2150d285180fa9a57cca27d8de&dfp_paln=AQzzBGQEs8z_QPzTFlupYJRplh4PYVxEbYxxzA83vlzcxAP2iUu8HpzODvQKtDeAW_J0v_a8YKsg-5nuzhmLpYHMrYDmXQVlO6L1pzCQp-v9JMnOqC18pSKluKYrgV4oW_72naRgtzYcuDIuoQ0Z2bFBrcTnDS6Ca15VnoRZO3_-LVBFjMsukVKn2MX8GIE2zO0Gzg7gnEFr4QaEaKBCYZLMzCHhrAJs9ALg66rMgvWU3u72tqU1pd7K2tcZ88SPDDaXzxEQNSLCIkhkUmpNJtF4gGAXbtGc5xLzS4JyYJJiDM7gNNwtugAkPd6yFKLTkHrKbE9xrz_EqxeLWS8zkFs_FjSy_OVZVZY0USOkC5wUCjPulzXCj5X5ND7eXdl71rpYjuvmLSIdYGFehswRQl2kQCKh9qbET6PFngcr-BsK1P42z765QzJOoeY3dvINBlek6HJVJ0sdiz3zJRw-YAObr6N2TP6cM8EsUOpIF1KfRgZ06y-78F9k_qxbNYhRky0SM64zpuarcd94KgHtZUj1c5sltRpByaxPRwY0ZKAABcJqE9AV52FmE78gF9E9NS7ZXbjTlU4nw4_h_oFQ8VX_9jDFywsMZJFmbOSWgIyMvf8ZbXQr203le5zyKSsEAoFRrTFNiWWuW4yaMMnDI4LRwj8i4cce9oZ3Z9CRXiDv8FcOpC9RfrjT7aNlp6XYgpfU-cQ1sXU4TgA6PQD5X5MeymFtRzaBI2f1cHfhWlsY0vfaK71h6qm9ia3nQRGWOQjfgXeSeZApwvBDsFx87_B7hkL6nCun9kR2tjp5yzlhaLc9zsNn43t4EHHVhLqqT2l9lCJPfla0nAl7KIpYpddVSBaN-2zgVX71CkzMc7UlY5mhvezd8OPa22lXikZe-_D4cvRbz55QSVTAvTv1Zgh1FtrXOXA-zR3EVjnEpj94lblthDVhff4BXxGX-68sMEPC9vmYu0pKho-VuXIKuqaA5cmERKV48biGCz_OwMteXJymnOEzIRF1cS9fRzi726RowZDTOs23sdUgwH6D7wxeR-6lnxljEgIwzH_3zzJAGuZA
+https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1&ppid=a931cb8e1452cbeb6f71650e5e93d086&dfp_paln=AQzzBGQEGHsK364Pdc5N9lXvJ1b0kLlkHo_9Lb3RZ822YpEK-EhIfu0GeQVqpFKv53NXU4LeYgWqpxKmuyttOTkiOkg2dBnemZ3X48qwGMBNGWQKtEQMi9WPZ2aQ-GhK8Wr_IGk_9dPQv4ksV2WV_gvGoT97ZUU2liMqzVa5cLzpEVUHV3lIGOihrO1EX5C0s-fvRHTScq81SH6qDkUKgRzZg6m9bO6JRpi-i_Kstzr4Xe6quSCJXYei1dF-lOG1KZbEJtDPyJVLFEAZJQ6QQgIRmjwJLZfvhLWj_ZRWJih09xxJDvC4FyQuE0nw-q2gFCIBc-3JNwTH_IcGJvQHr3ZEs4DvxLJtfaxZNa1N8yN9gar_YBLxWSCwyu6fx60inOVRXfz_RkxUNo90w-v644KXL1cWQdlDptWerAlqAO4u43_smG-phIYD5P39avCUXZanJkmxMvX4eVL0yyqwkTVaAxW7XE8fmeMEQuIkVooMcy7jsJvRcQdivwDd910dgEJsTPitkf4Cn1yR65oY5KMUMh_n_46NU6gURypqhJwswn7KJxLkwsZgUa4RbStNtXmA6efc8qRuSua8JBq-ee5P8q65Kat9mzy-Nkd_wXcDa5aesPGPbF6LCaMc0f5xrKsKF22rGl4XHMITbfqeVxnNdeSMHXPQbgC2IDOf2vcP9vUTvrjHKT9gFzUVIjdcapI9oYTBDnkjT4_EM8nFrv359Ioec2Iv0Y6FwHg0M0GBbMjwXid5DcKdWpeYt24TK1wbti6PtNU7UfPoWrkO7XZz6PWYcnB9dF9ULkXbcy8_4uAi2khuGzprbShRIehQov2BUVzONsEtK6mZbzn1R1IJx6aNUd_Sua80F0RKO4EiaTbo-rIJAkvt5dZvxeU_i0xoxoYj_YLCNh022HdpQBgitBmM789NWxm6ZRaMn-GCayFrqafYsAhcFrNGxcs2EurIA2Lxi9UkfgIjAANsYUqkiQXeeXde5e4wkYr6-SnWr0MltqGsYoeDyWkySO7M4v4QowSvnvOIgxUrMfraZh4cpD2r4nUwWNE.
 #EXTINF:-1 tvg-id="KanalD.tr@SD" tvg-logo="https://i.imgur.com/9o1atM6.png" group-title="2. Tyrkisk",Kanal D (1080p)
 https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3
 #EXTINF:-1 tvg-id="KanalDDrama.tr@SD" tvg-logo="https://i.imgur.com/WIeZMKT.png" group-title="2. Tyrkisk",Kanal D Drama (1080p)
@@ -29,16 +31,26 @@ https://tv-trtcocuk.medya.trt.com.tr/master.m3u8
 http://176.65.153.40:6002/play/a013/index.m3u8
 #EXTINF:-1 tvg-id="CNNTurk.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/CNN_T%C3%BCrk_logo.svg/960px-CNN_T%C3%BCrk_logo.svg.png" group-title="2. Tyrkisk",CNN Turk (1080p)
 http://85.117.61.84/cnnturk/index.m3u8
-#EXTINF:-1 tvg-id="AHaber.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png" group-title="2. Tyrkisk",A Haber (1080p)
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/a-haber-tr.png" group-title="2. Tyrkisk",A Haber
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=1064954896
 #EXTINF:-1 tvg-id="TRTHaber.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png" group-title="2. Tyrkisk",TRT Haber (720p)
 https://tv-trthaber.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="BeyazTV.tr@SD" tvg-logo="https://i.imgur.com/uykIdML.png" group-title="2. Tyrkisk",Beyaz TV (1080p)
 https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-spor-tr.png" group-title="2. Tyrkisk",TRT Spor
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=2262969938
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-spor-2-tr.png" group-title="2. Tyrkisk",TRT Spor 2
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=3650641237
 #EXTINF:-1 tvg-id="TRTSpor.tr@SD" tvg-logo="https://i.imgur.com/6tv0zxh.png" group-title="2. Tyrkisk",TRT Spor (1440p) [Geo-blocked]
 https://tv-trtspor1.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTSporYildiz.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg/960px-TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg.png" group-title="2. Tyrkisk",TRT Spor Yildiz (1440p) [Geo-blocked]
 https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/a-spor-tr.png" group-title="2. Tyrkisk",A Spor
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=1771137539
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/s-sport-tr.png" group-title="2. Tyrkisk",S Sport
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=2123273598
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/s-sport-2-tr.png" group-title="2. Tyrkisk",S Sport 2
+https://bygeremixdstreams.alwaysdata.net/huhu/huhusito.php?id=936908274
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/beinsports/old/stacked/bein-sports-1-int.png" group-title="2. Tyrkisk",beIN SPORTS 1 Turk
 http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_1/index.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/beinsports/old/stacked/bein-sports-2-int.png" group-title="2. Tyrkisk",beIN SPORTS 2 Turk
@@ -63,8 +75,6 @@ https://vavoo.alwaysdata.net/resolver.php?url=https%3A%2F%2Fvavoo.to%2Fvavoo-ipt
 http://212.42.111.152:8080/hls/manas.m3u8
 #EXTINF:-1 tvg-id="A2TV.tr@SD" tvg-logo="https://iatv.tmgrup.com.tr/site/v2/a2tv/i/a2tv-logo.png" group-title="2. Tyrkisk",A2TV (1080p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8
-#EXTINF:-1 tvg-id="ASpor.tr@SD" tvg-logo="https://i.imgur.com/ZhkZzLf.png" group-title="2. Tyrkisk",A Spor SD (1080p)
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8
 #EXTINF:-1 tvg-id="AnadoluNetTV.tr@SD" tvg-logo="https://www.anadolunettv.com/d/r/logo.png" group-title="2. Tyrkisk",Anadolu Net TV (1080p)
 https://live.artidijitalmedya.com/artidijital_anadolunet/anadolunet/playlist.m3u8
 #EXTINF:-1 tvg-id="ATVAlanya.tr@SD" tvg-logo="https://i.imgur.com/bUwarR0.png" group-title="2. Tyrkisk",ATV Alanya (1080p)
@@ -6512,6 +6522,10 @@ http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_2/index.m3u8
 http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_3/index.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/beinsports/old/stacked/bein-sports-4-int.png" group-title="5. Sports - General",beIN SPORTS 4
 http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_4/index.m3u8
+#EXTINF:-1 tvg-id="TRTSpor.tr@SD" tvg-logo="https://i.imgur.com/6tv0zxh.png" group-title="5. Sports - General",TRT Spor (1440p) [Geo-blocked]
+https://tv-trtspor1.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTSporYildiz.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg/960px-TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg.png" group-title="5. Sports - General",TRT Spor Yildiz (1440p) [Geo-blocked]
+https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
 #EXTINF:-1 tvg-id="ESPN.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png" group-title="5. Sports - General",ESPN (1080p)
 http://181.78.197.59:8000/play/a07z/index.m3u8
 #EXTINF:-1 tvg-id="ESPN3.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png" group-title="5. Sports - General",ESPN 3 (1080p)
@@ -6959,8 +6973,6 @@ http://88.212.15.50/live/test_rtvs_sport_hevc/playlist.m3u8
 https://cdn.bestream.io/prime/prime.m3u8
 #EXTINF:-1 tvg-id="Futbol.tj@SD" tvg-logo="https://i.imgur.com/RngmCDn.png" group-title="5. Sports - General",Futbol (1080p)
 http://185.121.1.163:8083/FootballHD/index.m3u8
-#EXTINF:-1 tvg-id="ASpor.tr@SD" tvg-logo="https://i.imgur.com/ZhkZzLf.png" group-title="5. Sports - General",A Spor SD (1080p)
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8
 #EXTINF:-1 tvg-id="HTSporTV.tr@SD" tvg-logo="https://www.htspor.com/images/manifest/social-share-logo.png" group-title="5. Sports - General",HTSpor TV (1080p)
 https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web
 #EXTINF:-1 tvg-id="TJKTV.tr@SD" tvg-logo="https://i.imgur.com/3zHdkYG.png" group-title="5. Sports - General",TJK TV (1080p)
@@ -7412,10 +7424,6 @@ https://live77cdn2.antenaplay.ro/live2_sdi03/live2_sdi03_3000k.m3u8
 https://alpha.tv.online.tm/hls/ch004.m3u8
 #EXTINF:-1 tvg-id="MRTVSports.mm@SD" tvg-logo="https://i.imgur.com/cFTR4kC.png" group-title="5. Sports - General",MRTV Sports [Not 24/7]
 https://mrtvott.com/cache/MRTV-SPORT/master.m3u8
-#EXTINF:-1 tvg-id="TRTSpor.tr@SD" tvg-logo="https://i.imgur.com/6tv0zxh.png" group-title="5. Sports - General",TRT Spor (1440p) [Geo-blocked]
-https://tv-trtspor1.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRTSporYildiz.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg/960px-TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg.png" group-title="5. Sports - General",TRT Spor Yildiz (1440p) [Geo-blocked]
-https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
 #EXTINF:-1 tvg-id="SharjahSports.ae@SD" tvg-logo="https://i.imgur.com/CsEElsJ.png" group-title="5. Sports - General",Sharjah Sports (1080p) [Geo-blocked]
 https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="ShandongTVSportsChannel.cn@SD" tvg-logo="https://i.imgur.com/zX4RxvG.png" group-title="5. Sports - General",Shandong TV Sports Channel (1080p) [Geo-blocked]
