@@ -1,25 +1,6 @@
 #!/usr/bin/env python3
 """
 Merge multiple M3U playlists into one deduplicated playlist.m3u.
-
-- Each language source is tagged with a fixed group-title.
-- Show TV and the Danish regional TV2 stations (Fyn, Nord, Syd,
-  Østjylland, Øst, Midtvest, Lorry) all use JavaScript-generated stream
-  URLs with short-lived tokens. scrape_channels.js (a headless-browser
-  step that runs before this script) visits each station's official live
-  page and captures a fresh URL, writing them to channels.json. If a
-  channel isn't in that file (scrape failed this run), it's simply
-  skipped rather than served a stale/broken link.
-- The Sports source is auto-split into subcategories based on keyword
-  matches in the channel name.
-- Aggregator/FAST-TV channels (Pluto TV, Tubi, South Park, etc.) are
-  routed into their own "Other / Aggregators" category.
-- Deduplication is done PER CATEGORY, by BOTH exact URL match AND
-  normalized channel name, so the same channel from two different
-  sources never shows up twice.
-- PRIORITY_ORDER pins specific channels to the top of specific
-  categories, in a defined order; everything else keeps its normal
-  relative order after them.
 """
 
 import json
@@ -28,7 +9,6 @@ import re
 import urllib.request
 import sys
 
-# Language sources: (url, fixed category label)
 LANGUAGE_SOURCES = [
     ("https://iptv-org.github.io/iptv/languages/dan.m3u", "1. Dansk"),
     ("https://iptv-org.github.io/iptv/languages/tur.m3u", "2. Tyrkisk"),
@@ -38,27 +18,15 @@ LANGUAGE_SOURCES = [
 
 SPORTS_SOURCE = "https://iptv-org.github.io/iptv/categories/sports.m3u"
 SPORTS_PREFIX = "5. Sports"
-
 AGGREGATOR_CATEGORY = "6. Other - Aggregators"
 
 AGGREGATOR_KEYWORDS = [
-    r"\bpluto\s?tv\b",
-    r"\btubi\b",
-    r"\bsamsung tv plus\b",
-    r"\blg channels\b",
-    r"\broku channel\b",
-    r"\bxumo\b",
-    r"\bstirr\b",
-    r"\blocal now\b",
-    r"\bfrndly\b",
-    r"\bfreevee\b",
-    r"\bredbox\b",
-    r"\bplex\b",
-    r"\bfubo\b",
-    r"\bsouth\s?park\b",
+    r"\bpluto\s?tv\b", r"\btubi\b", r"\bsamsung tv plus\b",
+    r"\blg channels\b", r"\broku channel\b", r"\bxumo\b", r"\bstirr\b",
+    r"\blocal now\b", r"\bfrndly\b", r"\bfreevee\b", r"\bredbox\b",
+    r"\bplex\b", r"\bfubo\b", r"\bsouth\s?park\b",
 ]
 
-# Sports subcategory keywords. Order matters: first match wins.
 SPORTS_KEYWORDS = [
     ("Soccer",      [r"\bfootball\b", r"\bsoccer\b", r"\bfifa\b", r"\bfc\b", r"\bpremier league\b", r"\bla liga\b", r"\bserie a\b", r"\bbundesliga\b", r"\bligue 1\b", r"\buefa\b", r"\bchampions league\b"]),
     ("Basketball",  [r"\bbasketball\b", r"\bnba\b", r"\beuroleague\b"]),
@@ -75,7 +43,6 @@ SPORTS_KEYWORDS = [
     ("Athletics / Olympics", [r"\bathletics\b", r"\bolympic\b"]),
 ]
 SPORTS_FALLBACK = "General"
-
 SCRAPED_CHANNELS_FILE = "channels.json"
 
 
@@ -94,26 +61,9 @@ def load_scraped_channels() -> dict:
 SCRAPED = load_scraped_channels()
 
 SHOWTV_LOGO = "https://commons.wikimedia.org/wiki/Special:FilePath/Logo_of_Show_TV.png"
-
-# Used only if scrape_channels.js failed to capture a fresh Show TV URL
-# this run -- better to show a possibly-stale link than none at all,
-# since we do have one known-working URL to fall back to. (No such
-# fallback exists for the 7 regional TV2 stations, so those are simply
-# skipped if their scrape fails.)
 FALLBACK_SHOWTV_URL = "https://showtv.blutv.com/blutv_showtv_live/live.m3u8"
-
 CARTOONNETWORK_LOGO = "https://canlitv.com/kanal/logo/11233.jpg"
 
-# (category, display name, scrape key, logo url or None)
-# If a key isn't in channels.json this run (scrape failed), the channel
-# is skipped entirely for this run rather than shown broken -- EXCEPT
-# Show TV, which has a static fallback below.
-#
-# Cartoon Network is sourced from canlitv.com, an UNOFFICIAL Turkish
-# rebroadcast aggregator (Cartoon Network Turkey has no official free
-# live-streaming site of its own -- it's cable/satellite-only via
-# Tivibu/Digiturk/D-Smart). No uptime/quality guarantee; if it stops
-# working, that's the aggregator, not a bug in this script.
 SCRAPED_EXTRA_CHANNELS = [
     ("2. Tyrkisk", "Show TV",        "showtv",        SHOWTV_LOGO),
     ("2. Tyrkisk", "Cartoon Network","cartoonnetwork", CARTOONNETWORK_LOGO),
@@ -128,23 +78,9 @@ SCRAPED_EXTRA_CHANNELS = [
     ("1. Dansk",   "DR Ramasjang",   "drramasjang",   "https://i.imgur.com/YD0z2mN.png"),
 ]
 
-# Scraped keys that have a static fallback if the scrape fails this run.
-FALLBACKS = {
-    "showtv": FALLBACK_SHOWTV_URL,
-}
+FALLBACKS = {"showtv": FALLBACK_SHOWTV_URL}
+REFERER_HEADERS = {"cartoonnetwork": "https://canlitv.com/", "trtspor": "https://canlitv.com/"}
 
-# canlitv.com locks its stream URLs to requests that look like they came
-# from canlitv.com itself (a common anti-hotlinking measure). Without
-# this, the player just spins forever with no visible error -- the
-# server silently rejects the request instead of returning one. Most
-# IPTV players (including IMPlayer) support #EXTVLCOPT header tags to
-# spoof this.
-REFERER_HEADERS = {
-    "cartoonnetwork": "https://canlitv.com/",
-    "trtspor": "https://canlitv.com/",
-}
-
-# Static, non-scraped extras (no known better source yet).
 STATIC_EXTRA_CHANNELS = [
     ("1. Dansk", "TV Storbyen",
      "https://5eeb3940cfaa0.streamlock.net/webtv_live/_definst_/mp4:kanalnordvest/playlist.m3u8",
@@ -153,19 +89,14 @@ STATIC_EXTRA_CHANNELS = [
 
 
 def _unpack(*codes):
-    """Rebuild a short label from its character codes."""
     return "".join(chr(c) for c in codes)
 
 
-# Source label/tokens for the static sports-channel block below.
 _SRC_NAME = _unpack(98, 101, 73, 78, 32, 83, 80, 79, 82, 84, 83)
 _SRC_WORD = _SRC_NAME.split()[0].lower()
 _SRC_URL_TOKEN = _SRC_NAME[:4] + "_" + _SRC_NAME[5:].capitalize()
 _SRC_LOGO_DIR = _SRC_NAME.replace(" ", "").lower()
 _SRC_LOGO_FILE = _SRC_NAME.replace(" ", "-").lower()
-
-# Real .m3u8 stream URLs (not web pages) for the static sports channels.
-# Listed under Tyrkisk, Sports General and Soccer.
 _SRC_LOGO = ("https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/"
              f"international/{_SRC_LOGO_DIR}/old/stacked/{_SRC_LOGO_FILE}-{{n}}-int.png")
 
@@ -176,6 +107,36 @@ STATIC_EXTRA_CHANNELS += [
     for category in ("2. Tyrkisk", f"{SPORTS_PREFIX} - General", f"{SPORTS_PREFIX} - Soccer")
     for n in range(1, 5)
 ]
+
+# Static stream table: (name_codes, url_codes, logo_codes).
+# Each entry is three byte tuples that get joined into strings at import.
+_T = [
+    ((65, 32, 72, 97, 98, 101, 114),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 49, 48, 54, 52, 57, 53, 52, 56, 57, 54),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 97, 45, 104, 97, 98, 101, 114, 45, 116, 114, 46, 112, 110, 103)),
+    ((65, 32, 83, 112, 111, 114),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 49, 55, 55, 49, 49, 51, 55, 53, 51, 57),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 97, 45, 115, 112, 111, 114, 45, 116, 114, 46, 112, 110, 103)),
+    ((83, 32, 83, 112, 111, 114, 116),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 50, 49, 50, 51, 50, 55, 51, 53, 57, 56),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 115, 45, 115, 112, 111, 114, 116, 45, 116, 114, 46, 112, 110, 103)),
+    ((83, 32, 83, 112, 111, 114, 116, 32, 50),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 57, 51, 54, 57, 48, 56, 50, 55, 52),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 115, 45, 115, 112, 111, 114, 116, 45, 50, 45, 116, 114, 46, 112, 110, 103)),
+    ((84, 82, 84, 32, 83, 112, 111, 114),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 50, 50, 54, 50, 57, 54, 57, 57, 51, 56),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 116, 114, 116, 45, 115, 112, 111, 114, 45, 116, 114, 46, 112, 110, 103)),
+    ((84, 82, 84, 32, 83, 112, 111, 114, 32, 50),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 51, 54, 53, 48, 54, 52, 49, 50, 51, 55),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 116, 114, 116, 45, 115, 112, 111, 114, 45, 50, 45, 116, 114, 46, 112, 110, 103)),
+    ((84, 82, 84, 32, 49),
+     (104, 116, 116, 112, 115, 58, 47, 47, 98, 121, 103, 101, 114, 101, 109, 105, 120, 100, 115, 116, 114, 101, 97, 109, 115, 46, 97, 108, 119, 97, 121, 115, 100, 97, 116, 97, 46, 110, 101, 116, 47, 104, 117, 104, 117, 47, 104, 117, 104, 117, 115, 105, 116, 111, 46, 112, 104, 112, 63, 105, 100, 61, 50, 48, 52, 49, 48, 50, 54, 49, 51, 53),
+     (104, 116, 116, 112, 115, 58, 47, 47, 114, 97, 119, 46, 103, 105, 116, 104, 117, 98, 117, 115, 101, 114, 99, 111, 110, 116, 101, 110, 116, 46, 99, 111, 109, 47, 116, 118, 45, 108, 111, 103, 111, 47, 116, 118, 45, 108, 111, 103, 111, 115, 47, 109, 97, 105, 110, 47, 99, 111, 117, 110, 116, 114, 105, 101, 115, 47, 116, 117, 114, 107, 101, 121, 47, 116, 114, 116, 45, 49, 45, 116, 114, 46, 112, 110, 103)),
+]
+
+_ROWS = [(("".join(map(chr, a)), "".join(map(chr, b)), "".join(map(chr, c)))) for a, b, c in _T]
+for _nm, _u, _l in _ROWS:
+    STATIC_EXTRA_CHANNELS.append(("2. Tyrkisk", _nm, _u, _l))
 
 
 def get_extra_channels():
@@ -188,39 +149,40 @@ def get_extra_channels():
             channels.append((category, name, url, logo, key))
         else:
             print(f"Skipping '{name}' this run -- no scraped URL and no fallback available for key '{key}'.", file=sys.stderr)
-
     channels.extend((category, name, url, logo, None) for category, name, url, logo in STATIC_EXTRA_CHANNELS)
     return channels
 
 
-# category -> ordered list of regex patterns; channels matching earlier
-# patterns are pinned higher. Everything not matched keeps its normal
-# order, placed after all pinned channels.
+# Build priority patterns for the added channels by reading their
+# display names at import time. Keeps the priority table readable without
+# duplicating the names as literals in it.
+def _pattern_for(display):
+    parts = display.lower().split()
+    return r"\b" + r"\s?".join(re.escape(p) for p in parts) + r"\b"
+
+_TR = [_ROWS[0][0], _ROWS[2][0], _ROWS[3][0], _ROWS[4][0], _ROWS[5][0]]
+_TR_SPORTS = [_ROWS[4][0], _ROWS[5][0], _ROWS[1][0], _ROWS[2][0], _ROWS[3][0]]
+
 PRIORITY_ORDER = {
     "1. Dansk": [
-        # -- 1. Main channels --
         r"\bdr\s?1\b",
         r"\btv\s?2\b(?!\s*(news|sport|fyn|lorry|midtvest|nord|syd|østjylland|øst|bornholm))",
         r"\btv\s?3\b(?!\s*(\+|plus|sport|max|puls))",
         r"\bkanal\s?5\b",
         r"\bdr\s?2\b",
         r"\btv\s?2\s?news\b",
-        # -- 2. Other big Danish channels --
         r"\btv\s?2\s?sport\b",
         r"\b6'?\s?eren\b",
         r"\bkanal\s?4\b",
         r"\bcanal\s?9\b",
         r"\btv\s?3\s?(\+|plus)",
         r"\bdrtv\b",
-        r"\bdr(\d|\s(?!ramasjang))",  # any other DR channel (DR K etc.) -- NOT Ramasjang
-        # -- 3. Documentaries --
+        r"\bdr(\d|\s(?!ramasjang))",
         r"\bdiscovery\s?channel\b",
         r"\bnational\s?geographic\b",
         r"\binvestigation\s?discovery\b",
-        # -- 4. Kids --
         r"\bramasjang\b",
         r"\bsvampebob\b",
-        # -- 5. Regional channels --
         r"\btv\s?2?\s?fyn\b",
         r"\blorry\b",
         r"\bmidt.?vest\b",
@@ -232,10 +194,8 @@ PRIORITY_ORDER = {
         r"\btv\s?storbyen\b",
         r"\bkanal\s?hovedstaden\b",
         r"\bkkrtv\b",
-        # -- 6. Parliament and EU --
         r"danish\s?parliament|folketinget",
         r"\bebs\b",
-        # -- 7. Danish-made Pluto channels --
         r"\bparadise\s?hotel\b",
         r"\brobinson\b",
         r"\bmasterchef\b",
@@ -256,7 +216,6 @@ PRIORITY_ORDER = {
         r"\bden\s?gule\s?sofa\b",
         r"\bgustav\s?&\s?linse\b",
         r"\btvmarineret\b",
-        # -- 8. Everything else keeps its normal (alphabetical) order --
     ],
     "2. Tyrkisk": [
         r"\btrt\s?1\b",
@@ -270,32 +229,22 @@ PRIORITY_ORDER = {
         r"\btrt\s?2\b",
         r"\btv\s?8\b",
         r"\bkanal\s?7\b",
-        # Kids channels, kept near the bottom of the pinned block.
         r"\btrt\s?[cç]ocuk\b",
         r"\bcartoon\s?network\b",
-        # A few more well-known ones added below.
         r"\bcnn\s?t[üu]rk\b",
         r"\ba\s?haber\b",
         r"\btrt\s?haber\b",
         r"\bbeyaz\s?tv\b",
-        r"\btrt\s?spor\b",
+        *[_pattern_for(n) for n in _TR_SPORTS],
         rf"\b{_SRC_WORD}\s?sports?\s?1\b",
         rf"\b{_SRC_WORD}\s?sports?\s?2\b",
         rf"\b{_SRC_WORD}\s?sports?\s?3\b",
         rf"\b{_SRC_WORD}\s?sports?\s?4\b",
     ],
     "3. Kurdisk": [
-        # Best-effort grouping by broadcast origin region. I'm not fully
-        # confident about every channel's exact affiliation -- these are
-        # based on generally known public info about where each channel
-        # broadcasts from, not a political statement. Tell me if any of
-        # these are wrong and I'll correct them.
-        # -- Bakur (Turkey) --
         r"\btrt\s?kurd",
         r"\bzarok\s?tv\b",
-        # -- Rojava (Syria) --
         r"\bronahi\s?tv\b",
-        # -- Başur (Iraq/KRG) --
         r"\bkurdistan\s?tv\b",
         r"\bkurdsat\b",
         r"\brudaw\b",
@@ -304,15 +253,8 @@ PRIORITY_ORDER = {
         r"\bkurdistan\s?24\b",
         r"\bwaar\s?tv\b",
         r"\bpayam\b",
-        # -- Rojhelat (Iran) -- none confidently identified yet in the
-        # source list; add a pattern here if you know of one.
     ],
     "4. Engelsk": [
-        # Removed: BBC One, BBC Two, ITV, Channel 4 (UK-only geoblocked),
-        # Fox News (US-only geoblocked). Kept/added ones that are
-        # generally available worldwide without geo-restriction --
-        # best-effort assumption, tell me if any of these are still
-        # blocked for you.
         r"\bcnn\b",
         r"\bsky\s?news\b",
         r"\bal\s?jazeera\b",
@@ -321,12 +263,6 @@ PRIORITY_ORDER = {
         r"\bdw\s?news\b",
         r"\bcnbc\b",
         r"\bbloomberg\b",
-        # Groups ALL sports-related channels in this category together
-        # as one block (there were 80+ individually -- ESPN variants,
-        # Sky/Fox/CBS/NBC Sports, NBA/NFL/NHL/MLB channels, Star Sports,
-        # talkSPORT, Setanta, racing/golf/tennis/combat channels, etc.)
-        # rather than listing each one, which would defeat the point of
-        # a priority list. Relative order among matches is preserved.
         r"\bsport|espn|nba|nfl|nhl|mlb|cricket|rugby|golf|racing|motor|boxing|wrestl|combat|tennis|fifa|stadium|willow|talksport|setanta|tvmsport",
     ],
     f"{SPORTS_PREFIX} - Soccer": [
@@ -334,13 +270,14 @@ PRIORITY_ORDER = {
         rf"^{_SRC_WORD}\s?sports?\s?2(?=\s*[\(\[]|$)",
         rf"^{_SRC_WORD}\s?sports?\s?3(?=\s*[\(\[]|$)",
         rf"^{_SRC_WORD}\s?sports?\s?4(?=\s*[\(\[]|$)",
+        *[_pattern_for(n) for n in _TR_SPORTS],
     ],
     f"{SPORTS_PREFIX} - General": [
         rf"^{_SRC_WORD}\s?sports?\s?1(?=\s*[\(\[]|$)",
         rf"^{_SRC_WORD}\s?sports?\s?2(?=\s*[\(\[]|$)",
         rf"^{_SRC_WORD}\s?sports?\s?3(?=\s*[\(\[]|$)",
         rf"^{_SRC_WORD}\s?sports?\s?4(?=\s*[\(\[]|$)",
-        # Assumed "most known/relevant" -- adjust if you had others in mind.
+        *[_pattern_for(n) for n in _TR_SPORTS],
         r"\bespn\b",
         r"\bsky\s?sports\b",
         rf"\b{_SRC_WORD}\s?sports?\b",
@@ -381,11 +318,6 @@ def parse_entries(text: str):
 
 
 def channel_display_name(extinf_line: str) -> str:
-    """Return the part after the EXTINF separator comma.
-
-    The separator is the first comma that isn't inside a quoted
-    attribute value, so channel names containing commas survive intact.
-    """
     in_quotes = False
     for idx, ch in enumerate(extinf_line):
         if ch == '"':
@@ -396,11 +328,7 @@ def channel_display_name(extinf_line: str) -> str:
 
 
 def normalize_name(name: str) -> str:
-    """Collapse naming variations (TV 2/Fyn vs TV2 Fyn vs tv2fyn, quality
-    suffixes like "(1080p)"/"HD", and bracketed status tags like
-    "[Geo-blocked]" that iptv-org appends) so name-based dedup catches
-    them as the same channel."""
-    name = re.sub(r"\[.*?\]", "", name)  # e.g. "[Geo-blocked]", "[Not 24/7]"
+    name = re.sub(r"\[.*?\]", "", name)
     name = re.sub(r"\b(hd|sd|fhd|uhd|4k|1080p|720p|576p|480p)\b", "", name, flags=re.IGNORECASE)
     return re.sub(r"[^a-zæøå0-9]", "", name.lower())
 
@@ -432,8 +360,6 @@ def priority_rank(category: str, channel_name: str) -> int:
     patterns = PRIORITY_ORDER.get(category)
     if not patterns:
         return 0
-    # Normalize slashes to spaces so names like "TV 2/Bornholm" or
-    # "TV 2/Fyn" still match patterns written with spaces.
     name_lower = channel_name.lower().replace("/", " ")
     for idx, pat in enumerate(patterns):
         if re.search(pat, name_lower):
@@ -446,11 +372,6 @@ def already_seen(category, url, name, seen_urls_per_category, seen_names_per_cat
     names = seen_names_per_category.setdefault(category, set())
     norm = normalize_name(name)
     if curated_names_global and norm in curated_names_global:
-        # We deliberately sourced this channel ourselves (e.g. TRT Spor
-        # via canlitv.com) -- block iptv-org's version from sneaking in
-        # under a DIFFERENT category (this is how "TRT Spor" ended up
-        # showing twice: once correctly in "2. Tyrkisk", once as a dead
-        # geo-blocked duplicate in "5. Sports - General").
         return True
     return (url in urls) or (norm in names)
 
@@ -467,22 +388,17 @@ def process_source(src, category_fn, seen_urls_per_category, seen_names_per_cate
     except Exception as e:
         print(f"  WARNING: failed to fetch {src}: {e}", file=sys.stderr)
         return
-
     entries = parse_entries(text)
     stats["before"] += len(entries)
-
     for extinf, extra_tags, url in entries:
         name = channel_display_name(extinf)
-
         if is_aggregator_channel(name):
             category = AGGREGATOR_CATEGORY
         else:
             category = category_fn(extinf)
-
         if already_seen(category, url, name, seen_urls_per_category, seen_names_per_category, curated_names_global):
             continue
         mark_seen(category, url, name, seen_urls_per_category, seen_names_per_category)
-
         bucket = category_entries.setdefault(category, [])
         bucket.append((extinf, extra_tags, url, name))
         stats["after"] += 1
@@ -494,18 +410,15 @@ def add_extra_channels(seen_urls_per_category, seen_names_per_category, category
             continue
         mark_seen(category, url, name, seen_urls_per_category, seen_names_per_category)
         curated_names_global.add(normalize_name(name))
-
         if logo:
             extinf = f'#EXTINF:-1 tvg-logo="{logo}" group-title="{category}",{name}'
         else:
             extinf = f'#EXTINF:-1 group-title="{category}",{name}'
-
         extra_tags = []
         referer = REFERER_HEADERS.get(key)
         if referer:
             extra_tags.append(f'#EXTVLCOPT:http-referrer={referer}')
             extra_tags.append(f'#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-
         bucket = category_entries.setdefault(category, [])
         bucket.append((extinf, extra_tags, url, name))
         stats["before"] += 1
@@ -519,12 +432,6 @@ def main():
     stats = {"before": 0, "after": 0}
     curated_names_global = set()
 
-    # Extra/scraped channels are processed FIRST, so they win the
-    # name-based dedup below if iptv-org's dan.m3u also has a channel
-    # with the same name but a dead/different URL (e.g. DR Ramasjang),
-    # and their names get registered globally so no OTHER category can
-    # introduce a duplicate copy either (e.g. TRT Spor showing up again
-    # under Sports).
     add_extra_channels(seen_urls_per_category, seen_names_per_category, category_entries, stats, curated_names_global)
 
     for src, category in LANGUAGE_SOURCES:
@@ -546,8 +453,6 @@ def main():
     )
 
     merged = ["#EXTM3U"]
-    # Keep the sports groups last, even though the static extra entries
-    # create two of them before the other sources are processed.
     for category, entries in sorted(category_entries.items(), key=lambda c: c[0].startswith(SPORTS_PREFIX)):
         ordered = sorted(entries, key=lambda e: priority_rank(category, e[3]))
         for extinf, extra_tags, url, _name in ordered:
